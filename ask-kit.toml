@@ -1,0 +1,54 @@
+id = "temet.footage"
+name = "footage"
+version = "0.1.0"
+min_ask_kit = "0.2.0"
+requires = ["ffmpeg", "ffprobe"]
+platforms = ["linux", "macos"]
+says = "checking a 3D model of a building, a room or an object, or the sizes read off its drawing, against phone video or photos of the real thing: copying a clip straight off an Android phone with adb so a chat app does not shrink it, checking a clip with ffprobe (length, frame rate, size, rotation, HDR) before it is used, frames and contact sheets with times to watch and count steps, windows, panes and doors, working out where the phone was in each frame (pycolmap), checking marked points against the drawing's readings (ok, CHECK, weak), placing a single photo from marked points, drawing the model's edges over the real frames with Blender, and the differences listed with the time in the clip"
+keywords = ["footage", "walk-?round", "video of the (house|room|building|garden|stair)", "phone (video|clip|footage)", "clip off (the|my) phone", "adb pull", "ffprobe", "pycolmap", "colmap", "camera (pose|track)", "where the (phone|camera) was", "model over the (frames?|video|clip)", "overlay the model", "misread", "as built", "check the model against", "marks\\.json"]
+patterns = ['\b(footage|walk-?round)\b.*\b(model|drawing|plan|reading|house|room)\b', '\b(model|drawing|reading)s?\b.*\bagainst\b.*\b(video|clip|footage|photos?)\b', '\b(video|clip|photos?)\b.*\bagainst\b.*\b(model|drawing|plan)\b', '\bwhere (was )?the (phone|camera) (was|stood)\b']
+route_hint = "checking a 3D model or a drawing's readings against video or photos of the real thing (the clip's facts, watching and counting, where the phone was, ok/CHECK/weak per reading, a single photo placed from marks, the model drawn over frames, differences with times in the clip), and copying a clip off an Android phone for that, is footage; operating the phone itself (screenshots, taps, opening apps) is phone; making a video or a picture is hyperframes or imagegen; capturing a desktop window is screens; a web page is browser"
+cite = "the clip's path with the time in the clip (m:ss.s) and frame number, the work folder file (track.json, fit.json, solution.json), and the overlay or sheet picture path"
+instructions = "instructions.md"
+acts = ["footage.pull"]
+
+[[settings]]
+key = "FOOTAGE_DIR"
+about = "where clips copied off the phone go; a call can name its own path. Footage of a home stays on this machine"
+default = "~/Videos/footage"
+
+[[settings]]
+key = "FOOTAGE_WORK"
+about = "where the work for each clip goes (frames, tracks, marks, verdicts, overlays), one folder per clip; left empty, ask-kit's state folder (footage-work)"
+default = ""
+
+[[settings]]
+key = "BLENDER"
+about = "the Blender to run for overlays (4.2 or later); only overlays need it"
+default = "blender"
+
+[[settings]]
+key = "CALLER_DIR"
+about = "the folder the calling agent works in; relative paths in a question start here"
+detect = ["pwd"]
+
+[[build]]
+command = ["sh", "build.sh"]
+
+[[sources]]
+kind = "module"
+name = "footage"
+module = "footage.mjs"
+api = "api.d.ts"
+
+[[roles]]
+name = "footage-checker"
+when = "checking a model or a drawing's readings against a whole clip or a folder of photos, and listing the differences"
+patterns = ["\\b(check|compare|test)\\b.*\\b(model|drawing|plan|readings?)\\b.*\\b(clip|video|footage|walk-?round|photos)\\b", "\\bdifferences?\\b.*\\b(clip|video|footage)\\b"]
+instructions = "roles/footage-checker.md"
+
+[[roles]]
+name = "picture-reader"
+when = "one photo or frame: placing it, a size, a count, which way a door opens, what it shows against the drawing"
+patterns = ["\\b(this|one|a|the) (photo|picture|frame|screenshot)\\b", "\\bhow (wide|tall|high|long|many)\\b.*\\b(photo|picture|frame)\\b"]
+instructions = "roles/picture-reader.md"

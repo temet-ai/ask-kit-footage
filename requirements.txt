@@ -1,0 +1,5 @@
+# The kit's own Python environment, made by build.sh at install.
+numpy>=1.24
+scipy>=1.10
+opencv-python-headless>=4.8
+pycolmap>=4.2,<5
